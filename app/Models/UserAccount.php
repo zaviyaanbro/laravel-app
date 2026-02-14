@@ -18,6 +18,7 @@ class UserAccount extends Model
     use HasFactory;
     use Notifiable;
 
+<<<<<<< HEAD
     protected $fillable = ['image' , 'name'];
     protected $hidden = ['user_id'];
     public function user()
@@ -29,6 +30,11 @@ class UserAccount extends Model
         return EloquentAttribute::make(
             get : fn($value)=> ucwords($value),
         );
+=======
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
     }
 
     public function followers()

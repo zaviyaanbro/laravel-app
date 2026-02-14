@@ -55,7 +55,11 @@ class CommentsController extends Controller
                 $newComment->save();
                 $findPost = Posts::find($request->post_id);
                 $postOwner = UserAccount::find($findPost->account_id);
+<<<<<<< HEAD
                 if ($postOwner && $postOwner->id !== $auth_acc_id) {
+=======
+                if ($postOwner && $postOwner->id !== $auth_acc) {
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
                     $postOwner->notify(new CommentsNotification($auth_acc, $findPost , $request->comment));
                      event(new LiveNotificationEvent($postOwner,'real time commiunatication runing sucessfully',));
                 }

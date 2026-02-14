@@ -89,7 +89,10 @@ Route::controller(BookmarkController::class)->group(function(){
 Route::controller(NotifyController::class)->group(function(){
     Route::get('/get/notifications' , 'notifications')->middleware(AuthUser::class);
     Route::post('/markasreadall/notifications' , 'readAllNotification')->middleware(AuthUser::class);
+<<<<<<< HEAD
     Route::get('/check/unreadNotifications' , 'unreadnotifications')->middleware(AuthUser::class);
+=======
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
 });
 
 Route::get('/show/account', function () {

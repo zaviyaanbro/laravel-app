@@ -1,24 +1,57 @@
 document.addEventListener("DOMContentLoaded", async function () {
     await getNotifications();
+<<<<<<< HEAD
     const noitfy_icon = document.querySelector(".fa-solid.fa-heart");
     const noitfy = document.getElementById("notify");
+=======
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
     setTimeout(() => {
         window.Echo.private(`live-Notification.${window.userId}`).listen(
             "LiveNotificationEvent",
             (e) => {
+<<<<<<< HEAD
                 noitfy.classList.replace("hidden", "block");
                 noitfy_icon.onclick = function () {
                     noitfy.classList.add("hiiden");
+=======
+                const noitfy = document.getElementById("notify");
+                noitfy.classList.replace("hidden", "block");
+                const notify_icon =
+                    document.querySelector(".fa-solid.fa-heart");
+                notify_icon.onclick = async function () {
+                    noitfy.classList.add("hidden");
+                    try {
+                        const csrf_token = document
+                            .querySelector("meta[name='csrf-token']")
+                            .getAttribute("content");
+                        const headers = new Headers();
+                        headers.append("Content-Type", "application/json");
+                        headers.append("X-CSRF-TOKEN", csrf_token);
+                        const data = await fetch(
+                            "/markasreadall/notifications",
+                            {
+                                method: "post",
+                                headers: headers,
+                                body: JSON.stringify({ mark: true }),
+                            }
+                        );
+                    } catch (error) {
+                        // console.error(error);
+                    }
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
                 };
             }
         );
     }, 200);
+<<<<<<< HEAD
     setTimeout(async () => {
         noitfy_icon.onclick = async function () {
             await markAsReadAllNotification();
         };
         await checkUnreadNotifications();
     }, 200);
+=======
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
 });
 
 const getNotifications = async () => {
@@ -36,9 +69,13 @@ const getNotifications = async () => {
 
         if (getNotify.ok) {
             const data = await getNotify.json();
+<<<<<<< HEAD
             console.log(data);
             if(Array.isArray(data) && data.length > 0){
 data.forEach((notify) => {
+=======
+            data.forEach((notify) => {
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
                 const commentWrapper = document.createElement("div");
                 commentWrapper.className = "comment-wrapper mb-6";
 
@@ -127,12 +164,15 @@ data.forEach((notify) => {
                     l.classList.replace("flex", "hidden");
                 });
             }
+<<<<<<< HEAD
             }else{
                 loader.forEach((l) => {
                     l.classList.replace("flex", "hidden");
                 });
                 console.log('no notifications')
             }
+=======
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
         } else {
             console.log("failed to get message");
         }
@@ -164,6 +204,7 @@ const timeAgo = (time) => {
     if (days < 365) {
         return `${days}d ago`;
     }
+<<<<<<< HEAD
 };
 
 const markAsReadAllNotification = async () => {
@@ -214,4 +255,6 @@ const checkUnreadNotifications = async () => {
     } catch (error) {
         console.error(error.message);
     }
+=======
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
 };

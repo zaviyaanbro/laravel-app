@@ -16,8 +16,12 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .then(async (data) => {
             if (!data.account) {
+<<<<<<< HEAD
                 document.getElementById("error_msg").textContent =
                     "create your Account";
+=======
+                document.getElementById("error_msg").textContent = 'create your Account';
+>>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
                 loading.classList.add("hidden");
                 loading.classList.remove("flex");
                 notfound.classList.remove("hidden");
