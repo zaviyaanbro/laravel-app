@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Interfaces\SMSinterface;
+use App\Services\SMSServiceContainer;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
+        $this->app->bind(SMSinterface::class , SMSServiceContainer::class);
     }
 
     /**

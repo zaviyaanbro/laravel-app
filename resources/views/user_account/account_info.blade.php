@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name='csrf-token' content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title class="capitalize">user account</title>
@@ -25,7 +26,7 @@
                     ['route' => 'welcome', 'icon' => 'fa-house', 'label' => 'Home' , 'class' => 'text-2xl p-3 rounded-xl bg-transparent'],
                     ['route' => 'search.account', 'icon' => 'fa-magnifying-glass', 'label' => 'Search' , 'class' => 'text-2xl p-3 rounded-xl bg-transparent'],
                     ['route' => 'post.something', 'icon' => 'fa-plus', 'label' => 'Post' , 'class' => 'text-3xl p-3 rounded-xl bg-[#2D2D2D]'],
-                    ['route' => 'notify.user', 'icon' => 'fa-heart', 'label' => 'Likes' , 'class' => 'text-2xl p-3 rounded-xl bg-transparent', 'notification' => ['class' => 'w-[10px] h-[10px] bg-red-400 rounded-full absolute top-[5px] left-[35px]']],
+                    ['route' => 'notify.user', 'icon' => 'fa-heart', 'label' => 'Likes' , 'class' => 'text-2xl p-3 rounded-xl bg-transparent', 'notification' => ['class' => 'w-[10px] h-[10px] bg-red-400 rounded-full absolute top-[5px] left-[35px] hidden']],
                     ['route' => 'show.user.account', 'icon' => 'fa-user', 'label' => 'Profile' , 'class' => 'text-2xl p-3 rounded-xl bg-transparent'],
                 ];
             @endphp
@@ -87,34 +88,56 @@
                 <a href="{{ route('user.account') }}" class="bg-white px-5 py-1.5 rounded-md text-black duration-300 hover:scale-110 mt-2.5 capitalize">create</a>
             </div>
         </div>
+
+        <section id='edit_profile_section' class="fixed top-0 w-full h-screen bg-black/30 hidden">
+        {{-- comment box --}}
+    <div id="edit-container" class="w-[400px] h-screen bg-[#3b3b3b] absolute right-0 transition-transform transform duration-500 ease-in-out translate-x-[400px]">
+        <h1 id="cross" class="text-2xl bg-black/25 text-white font-light text-right p-3 capitalize cursor-pointer"><i class="fa-solid fa-xmark duration-150 hover:rotate-[50deg]"></i></h1>
+
+        {{-- form --}}
+<form id="edit_profile_form" enctype="multipart/form-data" class="p-4 flex flex-col justify-center items-center w-full space-y-5">
+     <div id="image_place" class="w-[150px] h-[150px] flex justify-center items-center object-cover rounded-full bg-[#434343]"><i class="fa-solid fa-camera text-4xl text-white"></i></div>
+     <div class="relative inline-block">
+            <label class="bg-sky-300 text-gray-700 px-[50px] py-2 border border-gray-600 rounded-md cursor-pointer hover:border-white hover:text-white transition">
+                     change image
+            <input type="file" name="image" id='edit_image' class="absolute left-0 top-0 h-full opacity-0 cursor-pointer" />
+            </label>
+            </div>
+            <div>
+                <textarea name="about" id="edit_about" cols="30" rows="5" placeholder="About yourself ..." required
+                class="bg-[#4C4C4C] text-white border border-gray-600 rounded-md p-2 w-[350px] hover:border-white transition"></textarea></div>
+                <input type="submit" value="update" id='edit_save' class="px-[30px] py-2 bg-sky-300 text-gray-600 rounded-md cursor-pointer hover:scale-110 duration-200 capitalize">
+</form>
+    </div>
+</section>
         
         <div id="show_account" class="flex-col justify-center items-center w-full h-screen p-5 hidden">
-            <div class="flex flex-col border w-full md:w-[600px] h-screen overflow-y-auto rounded-md bg-[#2D2D2D] gap-[10px]">
-            <h1 id='acc_name' class="text-center text-2xl text-white capitalize font-light p-2 border border-white border-t-0 border-l-0 border-r-0"></h1>
-            <div class="flex center gap-[50px] p-5 text-white"><img id="profile_image" alt="profile-photo" class="w-[70px] h-[70px] object-cover rounded-full">
-            <div class="flex justify-between items-center gap-[100px] font-extralight capitalize">
+            <div class="flex flex-col border w-full md:w-[800px] h-screen overflow-y-auto rounded-md bg-[#151515] gap-[10px]">
+            <h1 id='acc_name' class="text-center text-3xl text-white font-extrabold p-2 border border-white border-t-0 border-l-0 border-r-0"></h1>
+            <div class="flex center gap-[50px] p-5 text-white"><img id="profile_image" alt="profile-photo" class="w-[70px] h-[70px] md:w-[200px] md:h-[200px] object-cover rounded-full">
+            <div class="flex justify-between items-center gap-[50px] md:gap-[100px] font-extralight capitalize">
                 <div id='post' class="flex flex-col text-center cursor-pointer">
-                <p id="acc_post" class="text-[17px]">...</p>
-                <p class="capitalize text-[15px] text-white">post</p>
+                <p id="acc_post" class="text-[20px] font-extrabold ">...</p>
+                <p class="capitalize text-[15px] text-white font-bold ">post</p>
             </div>
             <div id='follower' onclick="followerToggle()" class="flex flex-col text-center cursor-pointer">
-                <p id="follower_count" class="text-[17px]">...</p>
-                <p class="capitalize text-[15px] text-white">follower</p>
+                <p id="follower_count" class="text-[20px] font-extrabold ">...</p>
+                <p class="capitalize text-[15px] text-white font-bold ">follower</p>
             </div><div id='following' onclick="followingToggle()" class="flex flex-col text-center cursor-pointer">
-                <p id="following_count" class="text-[17px]">...</p>
-                <p class="capitalize text-[15px] text-white">following</p>
+                <p id="following_count" class="text-[20px] font-extrabold ">...</p>
+                <p class="capitalize text-[15px] text-white font-bold ">following</p>
             </div></div>
         </div>
             <div>
-                <p id="about_acc" class="capitalize text-md text-white font-light ml-3">about</p>
+                <p id="about_acc" class="capitalize text-xl text-white font-semibold ml-3">about</p>
             </div>
             <div class="p-3">
-                <button id="edit" class="w-full py-1 capitalize font-light text-white rounded-md cursor-pointer border-1 border-sky-200">edit profile</button>
+                <button id="edit" class="w-full py-1 capitalize font-semibold text-white rounded-md cursor-pointer border-1 border-sky-200">edit profile</button>
             </div>
-            <div class="flex justify-between items-center gap-3 mt-[30px] px-[50px] md:px-[100px]">
-                <button id="eye" class="py-1 px-[20px] capitalize font-light text-black bg-white rounded-md cursor-pointer text-xl duration-200 hover:scale-110"><i class="fa-solid fa-eye"></i></button>
-                <button id="like" class="py-1 px-[20px] capitalize font-light text-black bg-white rounded-md cursor-pointer text-xl duration-200 hover:scale-110"><i class="fa-solid fa-heart"></i></button>
-                <button id="bookmark" class="py-1 px-[20px] capitalize font-light text-black bg-white rounded-md cursor-pointer text-xl duration-200 hover:scale-110"><i class="fa-solid fa-bookmark"></i></button>
+            <div class="flex justify-between items-center px-[20px]">
+                <button id="eye" class="py-1 px-[50px] md:px-[100px] capitalize font-semibold text-white border border-white cursor-pointer text-md duration-200 hover:bg-white hover:text-black">posts</button>
+                <button id="like" class="py-1 w-full capitalize font-semibold text-white border border-white cursor-pointer text-md duration-200 hover:bg-white hover:text-black">like</button>
+                <button id="bookmark" class="py-1 w-full capitalize font-semibold text-white border border-white cursor-pointer text-md duration-200 hover:bg-white hover:text-black">bookmarks</button>
             </div>
             <div id='activity' class="text-white h-full">
                 <h1 id="no-post" class="text-3xl capitalize text-white font-light text-center">no post</h1>
@@ -129,15 +152,19 @@
         <h1 class="capitalize text-[20px] text-center text-white font-light p-3">followings</h1>
     </div>
 
-    </section>
+    </section>  
 
     <script>
        window.userAccountInfoUrl = "{{ route('user.account.info') }}";
    </script>
 
-    <script src="{{ asset('js/account_info.js') }}">
-           
+    <script src="{{ asset('js/account_info.js') }}">           
     </script>
+                 <script>
+        window.userId = "{{ session('user_id') }}";
+     </script>
+    <script type="module" src="{{ mix('resources/js/app.js')}}"></script>
+     <script src="{{asset('js/notify.js')}}"></script>
 
 </body>
 </html>

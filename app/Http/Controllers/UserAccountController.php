@@ -10,6 +10,7 @@ use App\Models\Posts;
 use App\Models\UserAccount;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\json;
 use function PHPUnit\Framework\throwException;
@@ -21,17 +22,18 @@ class UserAccountController extends Controller
     {
 
         $user = session('user_id');
-        $profileUrl = null;
-        if ($request->hasFile('image')) {
-            $profilePhoto = $request->file('image')->store('photos', 'public');
-            $profileUrl = asset('storage/' . $profilePhoto);
-        }
-
         $profile = new UserAccount;
-        $profile->image = $profileUrl;
         $profile->name = $request->name;
         $profile->about = $request->about;
         $profile->user_id = $user;
+        $profileUrl = null;
+        if ($request->hasFile('image')) {
+           $profileimage = storage::disk('public')->putfile('photos' , $request->file('image'));
+           $profileUrl = Storage::url($profileimage);
+           $profile->image = $profileUrl;
+        }else{
+            $profile->image = Null;
+        }
         $profile->save();
 
         return redirect()->route('show.user.account');
@@ -43,10 +45,10 @@ class UserAccountController extends Controller
         try {
 
             $userId = session('user_id');
-            $account = UserAccount::with('user', 'followingAccounts', 'followerAccounts', 'posts' , 'LikePosts' , 'BookmarkPosts')->withCount(['followers', 'followings', 'posts'])
+            $account = UserAccount::with('user', 'followingAccounts', 'followerAccounts', 'posts', 'LikePosts', 'BookmarkPosts')->withCount(['followers', 'followings', 'posts'])
                 ->where('user_id', $userId)->first();
             $Likes = Posts::with('useracc')->find($account->LikePosts);
-            $bookmark = Posts::with('useracc')->find($account->BookmarkPosts);    
+            $bookmark = Posts::with('useracc')->find($account->BookmarkPosts);
 
             if (!$account) {
                 return response()->json(['error' => 'account not found']);
@@ -54,7 +56,7 @@ class UserAccountController extends Controller
 
             return response()->json([
                 'account' => $account,
-                'image_url' => asset('storage/' . $account->image),
+                'image_url' => $account->image,
                 'posts_count' => $account->posts_count,
                 'posts' => $account->posts,
                 'like_posts' => $Likes,
@@ -113,6 +115,29 @@ class UserAccountController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'not found' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function updateAccount(Request $request)
+    {
+        try {
+            $auth_user = UserAccount::where('user_id', session('user_id'))->first();
+            if ($auth_user) {
+                if ($request->hasfile('image')) {
+                    $profile_image = storage::disk('public')->putfile('photos' , $request->file('image'));
+                    $profile_path = Storage::url($profile_image);
+                    $auth_user->image = $profile_path;
+                }
+                $auth_user->about = $request->input('about');
+                $auth_user->save();
+                return response()->json('success');
+            } else {
+                throw new Exception('sign in first');
+            }
+        } catch (Exception $e) {
+            return response()->json([
+                'err' => $e->getMessage()
             ]);
         }
     }

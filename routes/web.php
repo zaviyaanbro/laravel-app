@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AuthUser;
 use App\Models\Comments;
+use Illuminate\Support\Facades\Broadcast;
 
 Route::get('/', function () {
     return view('splash');
@@ -44,12 +45,14 @@ Route::get('/search/user/acc', function () {
 })->name('search.account');
 
 Route::controller(UserAccountController::class)->group(function () {
-
     Route::get('getting/acc', 'getallaccounts')->name('get.all.accounts');
     Route::get('/get/acc/by/name/{name}', 'getsearchaccount');
     Route::get('/user/account/info', 'accountinfo')->name('user.account.info');
     Route::get('/search/user/{name}', 'accountfilter');
+    // Route::post('/update/profile' , 'updateAccount')->middleware(AuthUser::class);
 });
+
+Route::post('/update/profile', [UserAccountController::class, 'updateAccount'])->middleware(AuthUser::class);
 
 Route::controller(AccountInteractivityController::class)->group(function () {
 
@@ -62,7 +65,7 @@ Route::controller(NotifyController::class)->group(function () {
     Route::get('/see/notifications' , function(){
         return view('notify.notify');
     })->name('notify.user')->middleware(AuthUser::class);
-    Route::get('/notifications', 'notifications');
+    Route::get('/get/notifications', 'notifications');
 });
 
 Route::controller(LikesController::class)->group(function () {
@@ -74,7 +77,7 @@ Route::controller(LikesController::class)->group(function () {
 Route::controller(CommentsController::class)->group(function () {
 
     Route::get('/comments/load/{id}/{page}', 'getComments');
-    Route::post('/comment/post' , 'postComment')->middleware(AuthUser::class);
+    Route::POST('/comment/post' , 'postComment')->middleware(AuthUser::class);
 });
 
 Route::controller(BookmarkController::class)->group(function(){
@@ -85,6 +88,8 @@ Route::controller(BookmarkController::class)->group(function(){
 
 Route::controller(NotifyController::class)->group(function(){
     Route::get('/get/notifications' , 'notifications')->middleware(AuthUser::class);
+    Route::post('/markasreadall/notifications' , 'readAllNotification')->middleware(AuthUser::class);
+    Route::get('/check/unreadNotifications' , 'unreadnotifications')->middleware(AuthUser::class);
 });
 
 Route::get('/show/account', function () {
@@ -110,3 +115,15 @@ Route::controller(EmailsController::class)->group(
         Route::post('/email/verify', 'resetpasswordlink')->name('email.verify');
     }
 );
+
+Broadcast::routes(['middleware' => AuthUser::class]);
+
+// routes/web.php
+
+// use App\Events\LiveNotificationEvent;
+
+// Route::get('/test-event', function () {
+//     LiveNotificationEvent::dispatch();
+//     return 'Event dispatched!';
+// });
+

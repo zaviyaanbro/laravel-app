@@ -16,7 +16,8 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .then(async (data) => {
             if (!data.account) {
-                document.getElementById("error_msg").textContent = data.error;
+                document.getElementById("error_msg").textContent =
+                    "create your Account";
                 loading.classList.add("hidden");
                 loading.classList.remove("flex");
                 notfound.classList.remove("hidden");
@@ -38,6 +39,35 @@ document.addEventListener("DOMContentLoaded", function () {
                     data.followings;
                 document.getElementById("acc_post").textContent =
                     data.posts_count;
+
+                const edit_btn = document.getElementById("edit");
+                const container = document.getElementById(
+                    "edit_profile_section"
+                );
+                const profile_edit_container =
+                    document.getElementById("edit-container");
+                const cross_btn = document.getElementById("cross");
+
+                edit_btn.addEventListener("click", function () {
+                    container.classList.remove("hidden");
+                    setTimeout(() => {
+                        profile_edit_container.classList.replace(
+                            "translate-x-[400px]",
+                            "translate-x-[0px]"
+                        );
+                    }, 200);
+
+                    editProfile(data , profile_edit_container , container);
+                });
+                cross_btn.onclick = function () {
+                    profile_edit_container.classList.replace(
+                        "translate-x-[0px]",
+                        "translate-x-[400px]"
+                    );
+                    setTimeout(() => {
+                        container.classList.add("hidden");
+                    }, 500);
+                };
 
                 if (data.posts) {
                     const postsdata = data.posts;
@@ -75,7 +105,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         no_post.classList.add("hidden");
                         profile_activity.appendChild(postcontainer);
-                        likebtn.onclick = () => switchContainer(likepostcontainer);
+                        likebtn.onclick = () =>
+                            switchContainer(likepostcontainer);
                         bookmarkbtn.onclick = () =>
                             switchContainer(bookmarkpostscontainer);
                         eyebtn.onclick = () => switchContainer(postcontainer);
@@ -169,10 +200,81 @@ const followingToggle = () => {
     document.getElementById("followers_account").classList.add("hidden");
 };
 
+const editProfile = async(data , save , container) => {
+    const get_image = document.getElementById("edit_image");
+    const image_place = document.getElementById("image_place");
+    const about = document.getElementById("edit_about");
+    const image = new Image();
+    const form = document.getElementById("edit_profile_form");
+    about.textContent = data.account.about;
+    image.className =
+        "w-[150px] h-[150px] object-cover object-center rounded-full";
+    get_image.addEventListener("change", function (e) {
+        const files = e.target.files;
+        if (files.length >= 0) {
+            const createUrl = URL.createObjectURL(files[0]);
+            console.log(createUrl);
+            image_place.innerHTML = "";
+            image.src = createUrl;
+            image_place.append(image);
+        }
+    });
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const edit_image = document.getElementById("edit_image");
+        const edit_about = document.getElementById("edit_about");
+        const csrfToken = document
+            .querySelector("meta[name='csrf-token']")
+            .getAttribute("content");
+        let myheader = new Headers();
+        myheader.append("X-CSRF-TOKEN", csrfToken);
+        let formdata = new FormData();
+        formdata.append("image" , edit_image.files[0]);
+        formdata.append("about" , edit_about.value);
+        try {
+            const res = await fetch("/update/profile", {
+                method: "post",
+                headers: myheader,
+                body: formdata
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                const sucess = data;
+                const err = data.err;
+                if (sucess) {
+                    const imgUrl = URL.createObjectURL(edit_image.files[0]);
+                    document.getElementById("profile_image").src =
+                        imgUrl;
+                    document.getElementById("about_acc").textContent =
+                        edit_about.value;
+                } else {
+                    throw new TypeError("sever err 404");
+                }
+                if (err) {
+                    throw new TypeError("sign in first");
+                }
+            }else{
+                 throw new TypeError(res.status);
+            }
+        } catch (err) {
+            alert(err.message);
+        } finally{
+                    save.classList.replace(
+                        "translate-x-[0px]",
+                        "translate-x-[400px]"
+                    );
+                    setTimeout(() => {
+                        container.classList.add("hidden");
+                    }, 500);
+        }
+    });
+};
+
 const CreatePost = async (account, post, container) => {
     // Create post container
     const postEl = document.createElement("div");
-    postEl.className = "post-container border-b border-gray-300 w-full p-4";
+    postEl.className = "post-container w-full p-4";
 
     // Account Info
     const accountEl = document.createElement("div");
@@ -256,7 +358,7 @@ const CreatePost = async (account, post, container) => {
 const likePost = async (post, authuser, container) => {
     // Create post container
     const postEl = document.createElement("div");
-    postEl.className = "post-container border-b border-gray-300 w-full p-4";
+    postEl.className = "post-container w-full p-4";
 
     // Account Info
     const accountEl = document.createElement("div");
@@ -346,7 +448,7 @@ const likePost = async (post, authuser, container) => {
 const BookmarkPost = async (post, authuser, container) => {
     // Create post container
     const postEl = document.createElement("div");
-    postEl.className = "post-container border-b border-gray-300 w-full p-4";
+    postEl.className = "post-container w-full p-4";
 
     // Account Info
     const accountEl = document.createElement("div");

@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\LiveNotification;
+use App\Events\LiveNotificationEvent;
 use App\Models\likes;
 use App\Models\Posts;
 use App\Models\UserAccount;
 use App\Notifications\LikeNotification;
+use Auth;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
+use function Illuminate\Log\log;
 
 class LikesController extends Controller
 {
@@ -16,19 +21,20 @@ class LikesController extends Controller
     public function likeinteractivity(Request $request)
     {
         try {
-            $acc = UserAccount::where('user_id', session('user_id'))->first();
+            $acc = UserAccount::find(Auth::id());
             $acc_id = $acc->id;
 
             if ($request->likePost) {
-                $post = $request->likePost;
+                $postid = $request->likePost;
                 $like = new likes();
                 $like->account_id = $acc_id;
-                $like->post_id = $post;
+                $like->post_id = $postid;
                 $like->save();
-                $findPost = Posts::find($post);
+                $findPost = Posts::find($postid);
                 $postOwner = UserAccount::find($findPost->account_id);
                 if ($postOwner && $postOwner->id !== $acc_id) {
                     $postOwner->notify(new LikeNotification($acc, $findPost));
+                    event(new LiveNotificationEvent($postOwner,'real time commiunatication runing sucessfully',));
                 }
 
                 return response()->json([
