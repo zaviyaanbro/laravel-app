@@ -29,6 +29,7 @@ document.getElementById("post-form").addEventListener("submit", function (e) {
         body: post_data,
     })
         .then((res) => {
+            console.log(res);
             if (res.ok) {
                 return res.json();
             } else {
@@ -36,6 +37,7 @@ document.getElementById("post-form").addEventListener("submit", function (e) {
             }
         })
         .then((data) => {
+            console.log(data);
             if (data.posting === "success") {
                 button.classList.replace("hidden" , "block");
                 loading.classList.replace("flex", "hidden");

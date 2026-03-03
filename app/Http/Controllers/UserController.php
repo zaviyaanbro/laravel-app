@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use App\Services\UserServiceContainer;
 
 class UserController extends Controller
 {
@@ -22,18 +23,23 @@ class UserController extends Controller
     {
         return view('login', ['error' => null]);
     }
-    public function addUser(RegisterUser $request)
+    public function addUser(RegisterUser $request , UserServiceContainer $service)
     {
 
-        $user = new User;
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->password = Hash::make($request->password);
-        $user->save();
+    if(!empty($request)){
+        $service->registerUser($request->all());
+        return redirect()->route('verification.notice')->with('user' , 'verify your email first');
+        //  redirect()->route('login')->with('user' , 'user registered sucessfully');
+    }else{
+        return redirect()->back()->with('user' , 'empty inputs');
+    }
+        // $user = new User;
+        // $user->name = $request->name;
+        // $user->email = $request->email;
+        // $user->password = Hash::make($request->password);
+        // $user->save();
 
-        Auth::login($user);
-        Event::dispatch(new Registered($user));
-        return redirect()->route('verification.notice');
+        
     }
     public function auth(Request $request)
     {

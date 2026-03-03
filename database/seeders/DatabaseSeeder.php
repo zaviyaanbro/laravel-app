@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\AccountInteractivity;
 use App\Models\Comments;
 use App\Models\likes;
-use App\Models\notifications;
 use App\Models\Posts;
 use App\Models\User;
 use App\Models\UserAccount;
@@ -19,9 +18,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory(10)->create();
         // Posts::factory(100)->create();
-        // notifications::factory(20)->create();
+        // AccountInteractivity::factory(300)->create();
         // Comments::factory(1000)->create();
         // User::factory()->create([
         //     'name' => 'Test User',

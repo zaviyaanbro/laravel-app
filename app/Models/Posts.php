@@ -9,6 +9,9 @@ class Posts extends Model
 {
     //
     use HasFactory;
+
+    protected $fillable = ['image' , 'text' , 'account_id'];
+    protected $hidden = ['account_id'];
     public function useracc (){
         return $this->belongsTo(UserAccount::class , 'account_id');
     }

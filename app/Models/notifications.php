@@ -6,19 +6,13 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-<<<<<<< HEAD
 use Illuminate\Notifications\Notifiable;
-=======
->>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
 use Illuminate\Support\Str;
 
 class notifications extends Model
 {
     use HasFactory;
-<<<<<<< HEAD
     use Notifiable;
-=======
->>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
     //
     protected $casts = [
         'data' => 'array',

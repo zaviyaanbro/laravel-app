@@ -89,10 +89,7 @@ Route::controller(BookmarkController::class)->group(function(){
 Route::controller(NotifyController::class)->group(function(){
     Route::get('/get/notifications' , 'notifications')->middleware(AuthUser::class);
     Route::post('/markasreadall/notifications' , 'readAllNotification')->middleware(AuthUser::class);
-<<<<<<< HEAD
     Route::get('/check/unreadNotifications' , 'unreadnotifications')->middleware(AuthUser::class);
-=======
->>>>>>> 53411c8049b8a2b021c0ed844c4d91a60bedad49
 });
 
 Route::get('/show/account', function () {
@@ -102,7 +99,7 @@ Route::get('/show/account', function () {
 Route::controller(UserController::class)->group(function () {
     Route::get('register', 'index')->name('register');
     Route::get('login', 'login')->name('login');
-    Route::Post('add', 'addUser');
+    Route::post('add', 'addUser');
     Route::post('auth', 'auth');
     Route::get('forgot', 'verification')->name('forgot.pass');
     Route::get('/reset/page/{token}/{email}', 'resetpasswordform')->name('reset.page');

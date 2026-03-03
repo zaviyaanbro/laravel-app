@@ -233,9 +233,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             // json res
             if (res.ok) {
                 const data = await res.json();
-                posts = data.posts ?? null;
+                console.log(data);
+                posts = data.data.posts ?? null;
                 console.log(posts);
-                authuser = data.authuser ?? null;
+                authuser = data.data.authuser ?? null;
                 if (Array.isArray(posts) && posts.length > 0) {
                     await Promise.allSettled(
                         posts.map((post) => CreatePost(post, authuser))

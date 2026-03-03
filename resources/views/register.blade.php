@@ -36,7 +36,7 @@
             <div class="flex justify-center items-center gap-5 mt-5">
                 <a href="{{ URL('/') }}" onclick="return confirm('Are you sure you want to cancel?');"
                 class="bg-white px-5 py-1.5 rounded-md text-black duration-300 hover:scale-110 mt-2.5 capitalize">cancel</a>
-                <button type="submit" class="bg-white px-5 py-1.5 rounded-md text-black duration-300 hover:scale-110 mt-2.5 capitalize">login</button>
+                <button type="submit" class="bg-white px-5 py-1.5 rounded-md text-black duration-300 hover:scale-110 mt-2.5 capitalize">register</button>
             </div>
         </form>
     </div>
