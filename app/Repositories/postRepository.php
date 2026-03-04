@@ -24,6 +24,11 @@ class postRepository implements PostInterface
 
     public function fetchPosts(int $pageNum): mixed
     {
+        $cacheKey = 'fetchPosts_page_' . $pageNum;
+        return Cache::remember($cacheKey, 60, function () use ($pageNum) {
+            $limit = 7;
+            return Posts::with('useracc')->latest()->skip(($pageNum - 1) * $limit)->take($limit)->get() ?? null;
+        });
 
     }
 

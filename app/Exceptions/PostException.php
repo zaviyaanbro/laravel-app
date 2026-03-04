@@ -9,8 +9,13 @@ class PostException extends Exception
     //
     public string $message;
     protected int $status;
-    public function __construct(){
-        $this->message = 'post posting have been intrupted';
-        $this->status = 402;
+    public function __construct($message, $status = 402)
+    {
+        $this->message = $message;
+        $this->status = $status;
+    }
+    public function getStatus(): int
+    {
+        return $this->status;
     }
 }

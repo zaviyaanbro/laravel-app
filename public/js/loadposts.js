@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", async function () {
-    let page = 1;
+    let page = -1;
     let block = true;
     let requesting = false;
     const postsContainer = document.getElementById("post-container");
@@ -229,11 +229,17 @@ document.addEventListener("DOMContentLoaded", async function () {
         try {
             const res = await fetch(`/load/post/${page}`, {
                 method: "GET",
+                headers:{
+                    "Accept": "application/json"
+                }
             });
             // json res
             if (res.ok) {
                 const data = await res.json();
-                console.log(data);
+                console.log(data.err);
+                if(data.err){
+                    throw new Error(data.err);
+                }
                 posts = data.data.posts ?? null;
                 console.log(posts);
                 authuser = data.data.authuser ?? null;
@@ -246,12 +252,17 @@ document.addEventListener("DOMContentLoaded", async function () {
                     console.log("res is zero");
                 }
             } else {
-                throw new Error("failed to fetch the posts");
+                const errData = await res.json().catch(()=>null);
+                const errMsg = errData?.message || "failed to fetch the posts";
+                throw new Error(errMsg);
             }
         } catch (err) {
             loading.classList.replace("flex-col", "hidden");
             requesting = true;
-            postsContainer.appendChild(err);
+            const errorElement = document.createElement("p");
+            errorElement.textContent = err.message;
+            errorElement.className = "text-red-500";
+            postsContainer.appendChild(errorElement);
             console.log(err.message);
         } finally {
             loading.classList.replace("flex-col", "hidden");

@@ -54,13 +54,19 @@ class PostsController extends Controller
         ;
     }
 
-    public function loadposts($pageNum)
+    public function loadposts($pageNum ,  PostService $service)
     {
         try {
             $page = $pageNum;
-            $limit = 7;
-            $user = UserAccount::where('user_id', session('user_id'))->first();
-            $posts = Posts::with('useracc')->latest()->skip(($page - 1) * $limit)->take($limit)->get() ?? null;
+            if($page < 1){
+               return $this->jsonResponse([], 'invalid page number', 400);
+            }
+            // $user = UserAccount::where('user_id', session('user_id'))->first();
+            $user = Auth::user();
+            if(!$user){
+                throw new Exception('session expired');
+            }
+            $posts = $service->fetchPosts($page);
             if ($posts->isNotEmpty()) {
                 $data = ['posts' => $posts, 'authuser' => $user];
                 return $this->jsonResponse($data, 'fetched sucesfully', 200);
@@ -70,7 +76,7 @@ class PostsController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'err' => $e->getMessage()
-            ]);
+            ] , 200);
         }
     }
 }
